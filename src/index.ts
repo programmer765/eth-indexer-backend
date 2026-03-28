@@ -56,10 +56,26 @@ app.post("/signup", async (req, res) => {
   }
 })
 
-app.get("/depositAddress/:userId", (req, res) => {
-  const { userId } = req.params
-  console.log(`Received request for deposit address with user ID: ${userId}`)
-  res.send(`Deposit address for user ${userId}`)
+app.get("/depositAddress/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params
+    console.log(`Received request for deposit address with user ID: ${userId}`)
+  
+    const user = await prisma.user.findUnique({
+      where: { id: parseInt(userId) },
+      select: { depositAddress: true }
+    })
+
+    if(!user) {
+      throw new Error(`User with ID ${userId} not found`)
+    }
+  
+    res.send(`Deposit address for user ${userId} is ${user.depositAddress}`)
+  }
+  catch (error) {
+    console.error("Error fetching deposit address:", error)
+    res.status(500).send("An error occurred while fetching the deposit address.")
+  }
 })
 
 app.get("/", (req, res) => {
