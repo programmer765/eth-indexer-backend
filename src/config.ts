@@ -1,0 +1,1 @@
+export const MNEUMONICS = "about above absent absorb abstract absurd abuse access accident account accuse rescue"
